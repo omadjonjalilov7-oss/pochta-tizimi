@@ -66,8 +66,8 @@ export class CreateUserDto {
 
   // EDO roli: admin | chancellery (konselyariya) | buxgalter (buxgalteriya) | user
   @IsOptional()
-  @IsIn(['admin', 'chancellery', 'buxgalter', 'user'])
-  role?: 'admin' | 'chancellery' | 'buxgalter' | 'user';
+  @IsIn(['admin', 'chancellery', 'buxgalter', 'mini_bux', 'user'])
+  role?: 'admin' | 'chancellery' | 'buxgalter' | 'mini_bux' | 'user';
 
   // Pochta turi: 'internal' (ichki @pochta.local) yoki 'external' (tashqi @asaka-motors.uz)
   @IsOptional()

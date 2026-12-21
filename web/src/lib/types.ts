@@ -37,7 +37,7 @@ export interface User {
   isAdmin: boolean;
   isProtected?: boolean;
   canSeeProtected?: boolean;
-  role: 'admin' | 'chancellery' | 'buxgalter' | 'user';
+  role: 'admin' | 'chancellery' | 'buxgalter' | 'mini_bux' | 'user';
   notifyEdo?: boolean;
   notifyTelegram?: boolean;
   notifySms?: boolean;

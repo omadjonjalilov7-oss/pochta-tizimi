@@ -57,6 +57,7 @@ enum UserRole {
   admin
   chancellery
   buxgalter
+  mini_bux
   user
 }
 

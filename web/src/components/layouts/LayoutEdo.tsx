@@ -237,7 +237,9 @@ export function LayoutEdo() {
   const { t } = useTranslation();
   const { user, notification, handleLogout } = useLayoutData();
   const isStaff = user.role === 'admin' || user.role === 'chancellery' || user.role === 'buxgalter';
-  const isBuxgalter = user.role === 'admin' || user.role === 'buxgalter';
+  // Buxgalter oynasini ochadiganlar: admin, buxgalter va mini_bux (faqat ko'rish).
+  const isBuxgalter =
+    user.role === 'admin' || user.role === 'buxgalter' || user.role === 'mini_bux';
   const { openTheme, openDesign, openLanguage, modals } = useAppearanceModals();
   // Menu har doim ochiq turadi (compose sahifasida ham kichraymaydi)
   const collapsed = false;

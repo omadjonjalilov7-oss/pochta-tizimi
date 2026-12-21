@@ -443,6 +443,7 @@
     "role_user": "Foydalanuvchi",
     "role_chancellery": "Konselyariya",
     "role_buxgalter": "Buxgalter",
+    "role_mini_bux": "Mini-buxgalter",
     "role_admin": "Administrator",
     "tooltip_admin": "Administrator",
     "tooltip_external_mail": "Tashqi pochta",
@@ -529,7 +530,10 @@
       "pane_other": "Boshqa bo'lim hujjatlari",
       "empty_done": "Bajarilgan hujjatlar yo'q",
       "empty_paid": "Hali bironta hujjat to'langan deb belgilanmagan",
-      "empty_other": "Boshqa bo'lim hujjatlari yo'q"
+      "empty_other": "Boshqa bo'lim hujjatlari yo'q",
+      "export_excel": "Excelga chiqarish (filtrlangani bilan)",
+      "readonly_badge": "Faqat ko'rish",
+      "readonly_hint": "Bu oynalar buxgalter tartibini ko'rsatadi — faqat ko'rish uchun. Siz o'zgartira olmaysiz, lekin har oynani Excelga chiqarishingiz mumkin."
     },
     "nav": {
       "compose": "Yangi hujjat",

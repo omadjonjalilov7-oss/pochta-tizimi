@@ -3105,7 +3105,19 @@ export class DocumentsService {
   // qo'li bilan "to'landi" deb belgilagan hujjatlar ro'yxati (markedIds).
   // "To'landi" belgisi FAQAT shu foydalanuvchiga tegishli — hujjatning umumiy
   // holatiga va boshqa foydalanuvchilarga mutlaqo ta'sir qilmaydi.
-  async listAccountantDone(userId: string) {
+  async listAccountantDone(userId: string, role?: string) {
+    // mini_bux — buxgalter (azamat) belgilarини FAQAT ko'radi (read-only).
+    // Uning o'zi belgilay olmaydi, shuning uchun azamat tartibi buzilmaydi.
+    const readOnly = role === 'mini_bux';
+    let marksUserId = userId;
+    if (readOnly) {
+      const bux = await this.prisma.user.findFirst({
+        where: { role: 'buxgalter', isActive: true },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true },
+      });
+      if (bux) marksUserId = bux.id;
+    }
     const [docs, marks] = await Promise.all([
       this.prisma.document.findMany({
         where: { status: 'done' },
@@ -3113,7 +3125,7 @@ export class DocumentsService {
         orderBy: { closedAt: 'desc' },
       }),
       this.prisma.accountantMark.findMany({
-        where: { userId },
+        where: { userId: marksUserId },
         select: { documentId: true, kind: true },
       }),
     ]);
@@ -3124,6 +3136,8 @@ export class DocumentsService {
       otherIds: marks.filter((m) => m.kind === 'other').map((m) => m.documentId),
       // Eski frontend bilan moslik uchun (to'langan = markedIds).
       markedIds: marks.filter((m) => m.kind !== 'other').map((m) => m.documentId),
+      // mini_bux uchun — oynalar faqat ko'rish (tahrirlab bo'lmaydi).
+      readOnly,
     };
   }
 

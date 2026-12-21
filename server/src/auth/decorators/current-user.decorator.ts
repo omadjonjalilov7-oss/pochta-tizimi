@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 
-export type UserRoleName = 'admin' | 'chancellery' | 'buxgalter' | 'user';
+export type UserRoleName = 'admin' | 'chancellery' | 'buxgalter' | 'mini_bux' | 'user';
 
 export interface CurrentUserPayload {
   id: string;

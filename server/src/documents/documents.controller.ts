@@ -108,8 +108,16 @@ export class DocumentsController {
   // ── Buxgalter oynasi — bajarilgan (done) hujjatlar + shaxsiy "to'langan" belgilari ──
   @Get('accountant/done')
   listAccountantDone(@CurrentUser() user: CurrentUserPayload) {
-    this.ensureStaff(user);
-    return this.docs.listAccountantDone(user.id);
+    // Ko'rish — buxgalter/admin/kanselyariya + mini_bux (faqat o'qiydi).
+    if (
+      user.role !== 'admin' &&
+      user.role !== 'chancellery' &&
+      user.role !== 'buxgalter' &&
+      user.role !== 'mini_bux'
+    ) {
+      throw new ForbiddenException('Buxgalter oynasi uchun ruxsat yo‘q');
+    }
+    return this.docs.listAccountantDone(user.id, user.role);
   }
 
   @Post('accountant/mark')

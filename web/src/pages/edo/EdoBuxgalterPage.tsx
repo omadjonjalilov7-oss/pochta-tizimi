@@ -1,18 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FileText, Search, X, Calculator, Wallet, Loader2, GripVertical, Building2 } from 'lucide-react';
+import { FileText, Search, X, Calculator, Wallet, Loader2, GripVertical, Building2, FileSpreadsheet } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { EdoDocument } from '../../lib/types';
 import { useAuth } from '../../context/AuthContext';
 import { DocListItem } from './EdoDocList';
 import { cn } from '../../lib/utils';
+import { exportDocsToExcel } from '../../lib/exportExcel';
 
 interface AccountantDoneResp {
   documents: EdoDocument[];
   paidIds: string[];
   otherIds: string[];
   markedIds?: string[];
+  readOnly?: boolean;
 }
 
 type Pane = 'other' | 'mid' | 'paid';
@@ -100,6 +102,10 @@ export function EdoBuxgalterPage() {
     queryFn: async () => (await api.get<AccountantDoneResp>('/documents/accountant/done')).data,
   });
 
+  // mini_bux — oynalar FAQAT ko'rish (buxgalter azamat tartibini buzmaydi).
+  // Server ham readOnly qaytaradi, ham belgilash endpointlarini bloklaydi.
+  const readOnly = user?.role === 'mini_bux' || !!data?.readOnly;
+
   // Belgilash mutatsiyalari — har biri serverga yozadi va ro'yxatni yangilaydi.
   const mark = useMutation({
     mutationFn: async (vars: { documentId: string; kind: 'paid' | 'other' }) =>
@@ -181,8 +187,24 @@ export function EdoBuxgalterPage() {
     >
       <div className={cn('flex items-center gap-2 mb-3 px-1 font-semibold text-sm', accent)}>
         <Icon size={18} />
-        <span>{title}</span>
-        <span className="ml-auto text-xs font-medium bg-white border border-slate-200 text-slate-500 px-2 py-0.5 rounded-full">
+        <span className="truncate">{title}</span>
+        <button
+          type="button"
+          onClick={() =>
+            exportDocsToExcel(
+              docsList,
+              title,
+              `buxgalter-${side}-${new Date().toISOString().slice(0, 10)}.xlsx`,
+            )
+          }
+          disabled={docsList.length === 0}
+          title={t('edo.buxgalter.export_excel')}
+          className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-2 py-1 disabled:opacity-40"
+        >
+          <FileSpreadsheet size={13} />
+          Excel
+        </button>
+        <span className="text-xs font-medium bg-white border border-slate-200 text-slate-500 px-2 py-0.5 rounded-full">
           {docsList.length}
         </span>
       </div>
@@ -200,15 +222,19 @@ export function EdoBuxgalterPage() {
             {docsList.map((d) => (
               <div
                 key={d.id}
-                draggable
-                onDragStart={() => setDragId(d.id)}
+                draggable={!readOnly}
+                onDragStart={() => !readOnly && setDragId(d.id)}
                 onDragEnd={() => {
                   setDragId(null);
                   setOverPane(null);
                 }}
-                className={cn('flex items-start gap-1 cursor-grab active:cursor-grabbing', dragId === d.id && 'opacity-50')}
+                className={cn(
+                  'flex items-start gap-1',
+                  readOnly ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
+                  dragId === d.id && 'opacity-50',
+                )}
               >
-                <GripVertical size={16} className="mt-4 text-slate-300 shrink-0" />
+                {!readOnly && <GripVertical size={16} className="mt-4 text-slate-300 shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <DocListItem
                     d={d}
@@ -235,9 +261,16 @@ export function EdoBuxgalterPage() {
       <div className="flex items-center gap-2 mb-4">
         <Calculator size={22} className="text-emerald-600" />
         <h1 className="text-lg md:text-xl font-semibold text-slate-900">{t('edo.buxgalter.title')}</h1>
+        {readOnly && (
+          <span className="text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2.5 py-0.5">
+            {t('edo.buxgalter.readonly_badge')}
+          </span>
+        )}
         {busy && <Loader2 size={16} className="animate-spin text-slate-400" />}
       </div>
-      <p className="text-xs text-slate-500 mb-4">{t('edo.buxgalter.hint')}</p>
+      <p className="text-xs text-slate-500 mb-4">
+        {readOnly ? t('edo.buxgalter.readonly_hint') : t('edo.buxgalter.hint')}
+      </p>
 
       <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
         {/* CHAP: Boshqa bo'lim hujjatlari (faqat buxgalter olib qo'ya oladi) */}
@@ -250,7 +283,7 @@ export function EdoBuxgalterPage() {
           accent="text-sky-700"
           ring="border-sky-400 ring-2 ring-sky-200 bg-sky-50/40"
           emptyHint={t('edo.buxgalter.empty_other')}
-          disabledDrop={!canMoveOther}
+          disabledDrop={readOnly || !canMoveOther}
         />
         {/* O'RTA: Bajarilgan hujjatlar */}
         <PaneBox
@@ -262,6 +295,7 @@ export function EdoBuxgalterPage() {
           accent="text-slate-700"
           ring="border-asaka-400 ring-2 ring-asaka-200 bg-asaka-50/40"
           emptyHint={t('edo.buxgalter.empty_done')}
+          disabledDrop={readOnly}
         />
         {/* O'NG: To'langan */}
         <PaneBox
@@ -273,6 +307,7 @@ export function EdoBuxgalterPage() {
           accent="text-emerald-700"
           ring="border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/40"
           emptyHint={t('edo.buxgalter.empty_paid')}
+          disabledDrop={readOnly}
         />
       </div>
     </div>
