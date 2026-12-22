@@ -21,6 +21,7 @@ import { DocumentsService } from './documents.service';
 import { QrApprovalService } from './qr-approval.service';
 import { ReportService } from './report.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
+import { MarkBulkDto } from './dto/mark-bulk.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
 import { SendDocumentDto } from './dto/send-document.dto';
 import { AddApproversDto, ApproveDocumentDto, ApproveOverdueDocumentDto, CommentDto, ExtendDeadlineDto, ForwardDto, PresentToLeaderDto, RejectDto } from './dto/document-action.dto';
@@ -131,6 +132,16 @@ export class DocumentsController {
   ) {
     this.ensureAccountant(user);
     return this.docs.unmarkAccountantPaid(user.id, id);
+  }
+
+  // Galichka bilan tanlab, bir nechta hujjatни birдан ko'chirish.
+  @Post('accountant/mark-bulk')
+  markAccountantBulk(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: MarkBulkDto,
+  ) {
+    this.ensureAccountant(user);
+    return this.docs.markAccountantBulk(user.id, dto.documentIds, dto.kind);
   }
 
   // Buxgalter oynasida ishlay oladiganlar: admin, kanselyariya, buxgalter, mini_bux.

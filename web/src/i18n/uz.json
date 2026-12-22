@@ -532,8 +532,13 @@
       "empty_paid": "Hali bironta hujjat to'langan deb belgilanmagan",
       "empty_other": "Boshqa bo'lim hujjatlari yo'q",
       "export_excel": "Excelga chiqarish (filtrlangani bilan)",
-      "readonly_badge": "Faqat ko'rish",
-      "readonly_hint": "Bu oynalar buxgalter tartibini ko'rsatadi — faqat ko'rish uchun. Siz o'zgartira olmaysiz, lekin har oynani Excelga chiqarishingiz mumkin."
+      "select_doc": "Belgilash",
+      "selected_count": "{{count}} ta tanlandi",
+      "move_to": "Ko'chirish",
+      "pane_paid_short": "To'langanga",
+      "pane_other_short": "Boshqa bo'limga",
+      "pane_done_short": "O'rtaga (umumiy)",
+      "clear_sel": "Bekor qilish"
     },
     "nav": {
       "compose": "Yangi hujjat",

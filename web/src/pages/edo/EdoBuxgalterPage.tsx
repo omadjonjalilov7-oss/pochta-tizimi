@@ -115,6 +115,34 @@ export function EdoBuxgalterPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['edo-accountant-done'] }),
   });
 
+  // Galichka bilan tanlab, bir nechta hujjatни birдан ko'chirish.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const clearSelection = () => setSelected(new Set());
+  const bulkMark = useMutation({
+    mutationFn: async (vars: { ids: string[]; kind: 'paid' | 'other' | 'none' }) =>
+      (await api.post('/documents/accountant/mark-bulk', {
+        documentIds: vars.ids,
+        kind: vars.kind,
+      })).data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['edo-accountant-done'] });
+      setSelected(new Set());
+    },
+  });
+  const doBulk = (kind: 'paid' | 'other' | 'none') => {
+    const ids = Array.from(selected);
+    if (ids.length === 0) return;
+    if (kind === 'other' && !canMoveOther) return;
+    bulkMark.mutate({ ids, kind });
+  };
+
   const otherF = useFilter();
   const midF = useFilter();
   const paidF = useFilter();
@@ -225,8 +253,20 @@ export function EdoBuxgalterPage() {
                   setDragId(null);
                   setOverPane(null);
                 }}
-                className={cn('flex items-start gap-1 cursor-grab active:cursor-grabbing', dragId === d.id && 'opacity-50')}
+                className={cn(
+                  'flex items-start gap-1 cursor-grab active:cursor-grabbing rounded-lg',
+                  dragId === d.id && 'opacity-50',
+                  selected.has(d.id) && 'ring-2 ring-emerald-300 bg-emerald-50/40',
+                )}
               >
+                <input
+                  type="checkbox"
+                  checked={selected.has(d.id)}
+                  onChange={() => toggleSelect(d.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  title={t('edo.buxgalter.select_doc')}
+                  className="mt-4 h-4 w-4 shrink-0 accent-emerald-600 cursor-pointer"
+                />
                 <GripVertical size={16} className="mt-4 text-slate-300 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <DocListItem
@@ -257,6 +297,49 @@ export function EdoBuxgalterPage() {
         {busy && <Loader2 size={16} className="animate-spin text-slate-400" />}
       </div>
       <p className="text-xs text-slate-500 mb-4">{t('edo.buxgalter.hint')}</p>
+
+      {/* Galichka bilan tanlab, birданiga ko'chirish paneli */}
+      {selected.size > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+          <span className="text-sm font-medium text-emerald-800">
+            {t('edo.buxgalter.selected_count', { count: selected.size })}
+          </span>
+          <span className="text-xs text-slate-500">{t('edo.buxgalter.move_to')}:</span>
+          <button
+            type="button"
+            onClick={() => doBulk('paid')}
+            disabled={bulkMark.isPending}
+            className="inline-flex items-center gap-1 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg px-2.5 py-1.5 disabled:opacity-50"
+          >
+            <Wallet size={13} /> {t('edo.buxgalter.pane_paid_short')}
+          </button>
+          {canMoveOther && (
+            <button
+              type="button"
+              onClick={() => doBulk('other')}
+              disabled={bulkMark.isPending}
+              className="inline-flex items-center gap-1 text-xs font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg px-2.5 py-1.5 disabled:opacity-50"
+            >
+              <Building2 size={13} /> {t('edo.buxgalter.pane_other_short')}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => doBulk('none')}
+            disabled={bulkMark.isPending}
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg px-2.5 py-1.5 disabled:opacity-50"
+          >
+            <FileText size={13} /> {t('edo.buxgalter.pane_done_short')}
+          </button>
+          <button
+            type="button"
+            onClick={clearSelection}
+            className="ml-auto inline-flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 rounded-lg px-2 py-1.5"
+          >
+            <X size={14} /> {t('edo.buxgalter.clear_sel')}
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
         {/* CHAP: Boshqa bo'lim hujjatlari (faqat buxgalter olib qo'ya oladi) */}

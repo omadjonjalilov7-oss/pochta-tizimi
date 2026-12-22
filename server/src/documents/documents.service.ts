@@ -3161,6 +3161,35 @@ export class DocumentsService {
     return { ok: true };
   }
 
+  // Bir nechta hujjatни BIRDAN belgilash (galichka bilan tanlab ko'chirish).
+  //   kind: 'paid' — o'ng oyna, 'other' — chap oyna, 'none' — o'rtaga qaytarish.
+  // Belgilar FAQAT shu foydalanuvчиники.
+  async markAccountantBulk(
+    userId: string,
+    documentIds: string[],
+    kind: 'paid' | 'other' | 'none',
+  ): Promise<{ ok: boolean; count: number }> {
+    const ids = Array.from(new Set((documentIds ?? []).filter(Boolean)));
+    if (ids.length === 0) return { ok: true, count: 0 };
+    if (kind === 'none') {
+      const r = await this.prisma.accountantMark.deleteMany({
+        where: { userId, documentId: { in: ids } },
+      });
+      return { ok: true, count: r.count };
+    }
+    // Eski belgilarni o'chirib, yangisini yozamiz (atomik).
+    await this.prisma.$transaction([
+      this.prisma.accountantMark.deleteMany({
+        where: { userId, documentId: { in: ids } },
+      }),
+      this.prisma.accountantMark.createMany({
+        data: ids.map((documentId) => ({ userId, documentId, kind })),
+        skipDuplicates: true,
+      }),
+    ]);
+    return { ok: true, count: ids.length };
+  }
+
   // ── NAZORAT (Kanselyariya) ─────────────────────────────────────────────
   // Nazorat oynalari faqat admin/kanselyariya uchun — barcha hujjatlar (ochiq/yopiq)
   // ko'rinadi (participantScope qo'llanmaydi).
