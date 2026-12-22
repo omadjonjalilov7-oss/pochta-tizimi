@@ -290,12 +290,14 @@ export function LayoutEdo() {
           </div>
         </Link>
         <AppSwitcher className="ml-2 hidden md:inline-flex shrink-0" />
-        {/* Kanselyariya/admin uchun yuqori tugmalar — AppSwitcher yoniga chapga surilgan */}
-        {isStaff && (
+        {/* Yuqori tugmalar. Staff tugmalari — admin/kanselyariya/buxgalter;
+            Buxgalteriya tugmasi — buxgalter/admin/mini_bux (mini_bux staff emas,
+            lekin buxgalter oynasi uning uchun ham tepada ochiladi). */}
+        {(isStaff || isBuxgalter) && (
           <nav className="hidden md:flex items-center gap-1 ml-3 shrink-0">
-            <TopNav to="/edo/tasks" icon={Handshake} label={t('edo.topnav.assignments')} />
-            <TopNav to="/edo/stats/overview" icon={LayoutGrid} label={t('edo.topnav.chancellery')} />
-            <TopNav to="/edo/control" icon={ShieldCheck} label={t('edo.topnav.control')} />
+            {isStaff && <TopNav to="/edo/tasks" icon={Handshake} label={t('edo.topnav.assignments')} />}
+            {isStaff && <TopNav to="/edo/stats/overview" icon={LayoutGrid} label={t('edo.topnav.chancellery')} />}
+            {isStaff && <TopNav to="/edo/control" icon={ShieldCheck} label={t('edo.topnav.control')} />}
             {isBuxgalter && (
               <TopNav to="/edo/buxgalter" icon={Calculator} label={t('edo.topnav.buxgalter')} />
             )}
@@ -355,11 +357,6 @@ export function LayoutEdo() {
           <EdoNav to="/edo" end icon={Home} label={t('edo.nav.home')} collapsed={collapsed} />
           <EdoNav to="/edo/calendar" icon={CalendarDays} label={t('edo.nav.calendar')} collapsed={collapsed} />
           <EdoNav to="/edo/mine" icon={FileText} label={t('edo.nav.my_documents')} collapsed={collapsed} />
-          {/* mini_bux — buxgalter oynasini chap menyudan ochadi (yuqori nav staff
-              uchun; mini_bux staff emas, shu sabab bu yerga qo'shamiz). */}
-          {user.role === 'mini_bux' && (
-            <EdoNav to="/edo/buxgalter" icon={Calculator} label={t('edo.topnav.buxgalter')} collapsed={collapsed} />
-          )}
           <EdoNav to="/edo/chat" icon={MessagesSquare} label={t('edo.nav.chat')} collapsed={collapsed} />
           <EdoNav to="/edo/outgoing" icon={Send} label={t('edo.nav.outgoing')} collapsed={collapsed} />
           <EdoNav to="/edo/incoming" icon={Inbox} label={t('edo.nav.incoming')} collapsed={collapsed} />

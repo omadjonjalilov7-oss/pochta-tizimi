@@ -14,7 +14,6 @@ interface AccountantDoneResp {
   paidIds: string[];
   otherIds: string[];
   markedIds?: string[];
-  readOnly?: boolean;
 }
 
 type Pane = 'other' | 'mid' | 'paid';
@@ -94,17 +93,15 @@ export function EdoBuxgalterPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
-  // "Boshqa bo'lim" oynasiga olish faqat buxgalter (yoki admin) uchun.
-  const canMoveOther = user?.role === 'buxgalter' || user?.role === 'admin';
+  // "Boshqa bo'lim" oynasiga olish buxgalter, admin va mini_bux uchun.
+  // Har bir foydalanuvchi O'Z oynasini mustaqil tartibga soladi.
+  const canMoveOther =
+    user?.role === 'buxgalter' || user?.role === 'admin' || user?.role === 'mini_bux';
 
   const { data, isLoading } = useQuery({
     queryKey: ['edo-accountant-done'],
     queryFn: async () => (await api.get<AccountantDoneResp>('/documents/accountant/done')).data,
   });
-
-  // mini_bux — oynalar FAQAT ko'rish (buxgalter azamat tartibini buzmaydi).
-  // Server ham readOnly qaytaradi, ham belgilash endpointlarini bloklaydi.
-  const readOnly = user?.role === 'mini_bux' || !!data?.readOnly;
 
   // Belgilash mutatsiyalari — har biri serverga yozadi va ro'yxatni yangilaydi.
   const mark = useMutation({
@@ -222,19 +219,15 @@ export function EdoBuxgalterPage() {
             {docsList.map((d) => (
               <div
                 key={d.id}
-                draggable={!readOnly}
-                onDragStart={() => !readOnly && setDragId(d.id)}
+                draggable
+                onDragStart={() => setDragId(d.id)}
                 onDragEnd={() => {
                   setDragId(null);
                   setOverPane(null);
                 }}
-                className={cn(
-                  'flex items-start gap-1',
-                  readOnly ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
-                  dragId === d.id && 'opacity-50',
-                )}
+                className={cn('flex items-start gap-1 cursor-grab active:cursor-grabbing', dragId === d.id && 'opacity-50')}
               >
-                {!readOnly && <GripVertical size={16} className="mt-4 text-slate-300 shrink-0" />}
+                <GripVertical size={16} className="mt-4 text-slate-300 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <DocListItem
                     d={d}
@@ -261,16 +254,9 @@ export function EdoBuxgalterPage() {
       <div className="flex items-center gap-2 mb-4">
         <Calculator size={22} className="text-emerald-600" />
         <h1 className="text-lg md:text-xl font-semibold text-slate-900">{t('edo.buxgalter.title')}</h1>
-        {readOnly && (
-          <span className="text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2.5 py-0.5">
-            {t('edo.buxgalter.readonly_badge')}
-          </span>
-        )}
         {busy && <Loader2 size={16} className="animate-spin text-slate-400" />}
       </div>
-      <p className="text-xs text-slate-500 mb-4">
-        {readOnly ? t('edo.buxgalter.readonly_hint') : t('edo.buxgalter.hint')}
-      </p>
+      <p className="text-xs text-slate-500 mb-4">{t('edo.buxgalter.hint')}</p>
 
       <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
         {/* CHAP: Boshqa bo'lim hujjatlari (faqat buxgalter olib qo'ya oladi) */}
@@ -283,7 +269,7 @@ export function EdoBuxgalterPage() {
           accent="text-sky-700"
           ring="border-sky-400 ring-2 ring-sky-200 bg-sky-50/40"
           emptyHint={t('edo.buxgalter.empty_other')}
-          disabledDrop={readOnly || !canMoveOther}
+          disabledDrop={!canMoveOther}
         />
         {/* O'RTA: Bajarilgan hujjatlar */}
         <PaneBox
@@ -295,7 +281,6 @@ export function EdoBuxgalterPage() {
           accent="text-slate-700"
           ring="border-asaka-400 ring-2 ring-asaka-200 bg-asaka-50/40"
           emptyHint={t('edo.buxgalter.empty_done')}
-          disabledDrop={readOnly}
         />
         {/* O'NG: To'langan */}
         <PaneBox
@@ -307,7 +292,6 @@ export function EdoBuxgalterPage() {
           accent="text-emerald-700"
           ring="border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/40"
           emptyHint={t('edo.buxgalter.empty_paid')}
-          disabledDrop={readOnly}
         />
       </div>
     </div>

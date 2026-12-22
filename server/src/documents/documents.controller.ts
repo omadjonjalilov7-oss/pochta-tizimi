@@ -106,18 +106,11 @@ export class DocumentsController {
   }
 
   // ── Buxgalter oynasi — bajarilgan (done) hujjatlar + shaxsiy "to'langan" belgilari ──
+  // mini_bux ham to'liq ishlaydi (o'z belgilari bilan, mustaqil).
   @Get('accountant/done')
   listAccountantDone(@CurrentUser() user: CurrentUserPayload) {
-    // Ko'rish — buxgalter/admin/kanselyariya + mini_bux (faqat o'qiydi).
-    if (
-      user.role !== 'admin' &&
-      user.role !== 'chancellery' &&
-      user.role !== 'buxgalter' &&
-      user.role !== 'mini_bux'
-    ) {
-      throw new ForbiddenException('Buxgalter oynasi uchun ruxsat yo‘q');
-    }
-    return this.docs.listAccountantDone(user.id, user.role);
+    this.ensureAccountant(user);
+    return this.docs.listAccountantDone(user.id);
   }
 
   @Post('accountant/mark')
@@ -126,14 +119,8 @@ export class DocumentsController {
     @Body('documentId', ParseUUIDPipe) documentId: string,
     @Body('kind') kind?: string,
   ) {
-    this.ensureStaff(user);
+    this.ensureAccountant(user);
     const markKind: 'paid' | 'other' = kind === 'other' ? 'other' : 'paid';
-    // "Boshqa bo'lim" (other) oynasiga olish FAQAT buxgalter yoki admin uchun.
-    if (markKind === 'other' && user.role !== 'buxgalter' && user.role !== 'admin') {
-      throw new ForbiddenException(
-        "Boshqa bo'lim oynasiga faqat buxgalter olib qo'ya oladi",
-      );
-    }
     return this.docs.markAccountantPaid(user.id, documentId, markKind);
   }
 
@@ -142,8 +129,21 @@ export class DocumentsController {
     @CurrentUser() user: CurrentUserPayload,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    this.ensureStaff(user);
+    this.ensureAccountant(user);
     return this.docs.unmarkAccountantPaid(user.id, id);
+  }
+
+  // Buxgalter oynasida ishlay oladiganlar: admin, kanselyariya, buxgalter, mini_bux.
+  // Har biri O'Z belgilari bilan mustaqil ishlaydi (boshqalarники buzilmaydi).
+  private ensureAccountant(user: CurrentUserPayload) {
+    if (
+      user.role !== 'admin' &&
+      user.role !== 'chancellery' &&
+      user.role !== 'buxgalter' &&
+      user.role !== 'mini_bux'
+    ) {
+      throw new ForbiddenException('Buxgalter oynasi uchun ruxsat yo‘q');
+    }
   }
 
   // ── Nazorat oynalari (faqat admin/kanselyariya) ──
