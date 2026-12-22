@@ -3501,17 +3501,15 @@ export class DocumentsService {
     const workRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'docexport_'));
     try {
       const hasTemplate = !!doc.templateId;
-      const isExternal = doc.type === DocumentType.incoming;
       const attachments: any[] = (doc as any).attachments ?? [];
       const parts: Buffer[] = [];
 
-      // 1) Hujjat sahifasi (shablon yoki karta)
-      let docHtml: string | null = null;
-      if (hasTemplate) {
-        docHtml = this.buildPrintHtml(doc);
-      } else if (isExternal || attachments.length === 0) {
-        docHtml = this.buildCardHtml(doc);
-      }
+      // 1) Hujjat sahifasi (mavzu + matn + tasdiqlash zanjiri) — DOIM birinchi bet.
+      // Ilgari shablonsiz + biriktirmali hujjatlarда bu tushib qolardi (faqat
+      // fayllar chiqardi). Endi har doim qo'shiladi, keyin biriktirmalar.
+      const docHtml = hasTemplate
+        ? this.buildPrintHtml(doc)
+        : this.buildCardHtml(doc);
       if (docHtml) {
         const p = path.join(workRoot, 'doc.pdf');
         await convertHtmlToPdf(docHtml, p);
