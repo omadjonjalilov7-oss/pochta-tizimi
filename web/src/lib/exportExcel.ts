@@ -17,7 +17,8 @@ export function exportDocsToExcel(
     'Qisqa ma’lumot': d.shortInfo ?? '',
     Turi: d.type ?? '',
     Holati: d.status ?? '',
-    Egasi: d.currentHolder?.fullName ?? '',
+    // Bajarilgan hujjatда currentHolder bo'sh bo'ladi — shuning uchun yaratuvchiга qaytamiz.
+    Egasi: d.currentHolder?.fullName ?? d.createdBy?.fullName ?? '',
     Yaratilgan: d.createdAt ? new Date(d.createdAt).toLocaleString('ru-RU') : '',
     Yopilgan: d.closedAt ? new Date(d.closedAt).toLocaleString('ru-RU') : '',
   }));
