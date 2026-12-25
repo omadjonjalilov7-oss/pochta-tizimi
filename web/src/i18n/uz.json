@@ -538,7 +538,9 @@
       "pane_paid_short": "To'langanga",
       "pane_other_short": "Boshqa bo'limga",
       "pane_done_short": "O'rtaga (umumiy)",
-      "clear_sel": "Bekor qilish"
+      "clear_sel": "Bekor qilish",
+      "select_all_btn": "Hammasini tanlash",
+      "unselect_all": "Tanlovни bekor qilish"
     },
     "nav": {
       "compose": "Yangi hujjat",

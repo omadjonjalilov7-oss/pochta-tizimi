@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FileText, Search, X, Calculator, Wallet, Loader2, GripVertical, Building2, FileSpreadsheet } from 'lucide-react';
+import { FileText, Search, X, Calculator, Wallet, Loader2, GripVertical, Building2, FileSpreadsheet, CheckSquare } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { EdoDocument } from '../../lib/types';
 import { useAuth } from '../../context/AuthContext';
@@ -160,6 +160,17 @@ export function EdoBuxgalterPage() {
   );
   const paidDocs = useMemo(() => paidF.apply(docs.filter((d) => paid.has(d.id))), [docs, paid, paidF]);
 
+  // Hozir ko'rinib turgan (filtrlangan) barcha hujjatlar — "hammasini tanlash" uchun.
+  const visibleDocs = useMemo(
+    () => [...otherDocs, ...midDocs, ...paidDocs],
+    [otherDocs, midDocs, paidDocs],
+  );
+  const allSelected = visibleDocs.length > 0 && visibleDocs.every((d) => selected.has(d.id));
+  const toggleSelectAll = () => {
+    if (allSelected) clearSelection();
+    else setSelected(new Set(visibleDocs.map((d) => d.id)));
+  };
+
   const onDrop = (pane: Pane) => {
     setOverPane(null);
     const id = dragId;
@@ -295,6 +306,15 @@ export function EdoBuxgalterPage() {
         <Calculator size={22} className="text-emerald-600" />
         <h1 className="text-lg md:text-xl font-semibold text-slate-900">{t('edo.buxgalter.title')}</h1>
         {busy && <Loader2 size={16} className="animate-spin text-slate-400" />}
+        <button
+          type="button"
+          onClick={toggleSelectAll}
+          disabled={visibleDocs.length === 0}
+          className="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg px-3 py-1.5 disabled:opacity-40"
+        >
+          <CheckSquare size={14} />
+          {allSelected ? t('edo.buxgalter.unselect_all') : t('edo.buxgalter.select_all_btn')}
+        </button>
       </div>
       <p className="text-xs text-slate-500 mb-4">{t('edo.buxgalter.hint')}</p>
 

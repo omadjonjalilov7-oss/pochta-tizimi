@@ -537,7 +537,9 @@
       "pane_paid_short": "В «Оплачено»",
       "pane_other_short": "В «Другой отдел»",
       "pane_done_short": "В центр (общий)",
-      "clear_sel": "Отмена"
+      "clear_sel": "Отмена",
+      "select_all_btn": "Выбрать все",
+      "unselect_all": "Снять выбор"
     },
     "nav": {
       "compose": "Новый документ",
