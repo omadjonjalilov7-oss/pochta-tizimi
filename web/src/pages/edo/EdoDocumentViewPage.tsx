@@ -480,7 +480,7 @@ export function EdoDocumentViewPage({
   const isCreator = doc.createdById === user?.id;
   // omadjon / omadjon1 loginlari — maxsus tahrirchi: hujjat allaqachon yuborilgan
   // (draft bo'lmagan) bo'lsa ham mavzu va matnni o'zgartira oladi.
-  const isSuperEditor = user?.login === 'omadjon' || user?.login === 'omadjon1';
+  const isSuperEditor = user?.login === 'omadjon';
   // Tahrirlash tugmasi ko'rinishi: yaratuvchi qoralamada, YOKI maxsus tahrirchi
   // (o'chirilgan/rad etilgan hujjatlardan tashqari) doim.
   const canEditDoc =

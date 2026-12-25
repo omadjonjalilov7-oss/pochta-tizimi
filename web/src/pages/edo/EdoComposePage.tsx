@@ -264,7 +264,7 @@ export function EdoComposePage() {
   const isDraft = !doc || doc.status === 'draft';
   // omadjon / omadjon1 loginlari — maxsus tahrirchi: hujjat allaqachon yuborilgan
   // (draft bo'lmagan) bo'lsa ham mavzu va matnni tahrirlashi mumkin.
-  const isSuperEditor = user?.login === 'omadjon' || user?.login === 'omadjon1';
+  const isSuperEditor = user?.login === 'omadjon';
   // Mavzu/matn maydonlari va "Saqlash" tugmasi tahrirlanadigan holat: qoralama YOKI
   // maxsus tahrirchi (rad etilgan hujjatdan tashqari).
   const contentEditable =

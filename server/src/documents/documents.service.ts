@@ -338,8 +338,7 @@ export class DocumentsService {
       where: { id: userId },
       select: { login: true },
     });
-    const isSuperEditor =
-      editor?.login === 'omadjon' || editor?.login === 'omadjon1';
+    const isSuperEditor = editor?.login === 'omadjon';
     const isDraft = doc.status === 'draft';
 
     if (!isSuperEditor) {
